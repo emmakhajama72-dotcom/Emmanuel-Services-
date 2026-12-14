@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Emmanuel Services – Assistant</title>
+<meta name="theme-color" content="#020a1f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Emmanuel Services">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<meta name="claude:search" content="Page d’assistance du cyber café Emmanuel Services à Mont-Ngafula, Kinshasa. Les clients y consultent les tarifs, les horaires, l’adresse et la formation, et posent leurs questions à un assistant virtuel. Aspect simple en bleu et blanc, pensé pour téléphone. Aussi appelé chatbot ou FAQ du cybercafé.">
+<style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1c1b19;--muted:#6b675f;--accent:#1558c8;--on:#fff;--line:#e2ddcf;--botbg:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14160f;--card:#1e211a;--ink:#efece4;--muted:#a09c91;--accent:#4d9bff;--on:#02101f;--line:#32362b;--botbg:#1e211a}}
+:root[data-theme="dark"]{--bg:#14160f;--card:#1e211a;--ink:#efece4;--muted:#a09c91;--accent:#4d9bff;--on:#02101f;--line:#32362b;--botbg:#1e211a}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;max-width:640px;margin:0 auto}
+header{padding:14px 16px 8px}
+header{display:flex;align-items:center;gap:12px}
+header img{width:48px;height:48px;border-radius:50%;flex:none}
+h1{font-size:1.2rem;margin:0}
+header p{margin:2px 0 0;color:var(--muted);font-size:.88rem}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 16px 10px}
+.chips button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:8px 14px;font:inherit;font-size:.9rem}
+#log{flex:1;overflow-y:auto;padding:8px 16px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:88%;padding:10px 13px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}
+.bot{background:var(--botbg);border:1px solid var(--line);align-self:flex-start}
+.me{background:var(--accent);color:var(--on);align-self:flex-end}
+form{display:flex;gap:8px;padding:10px 16px 6px}
+input{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:22px;padding:11px 15px;font:inherit}
+form button{border:0;background:var(--accent);color:var(--on);border-radius:22px;padding:0 18px;font:inherit;font-weight:600}
+form button:disabled{opacity:.5}
+.wa{display:block;text-align:center;margin:2px 16px 12px;padding:10px;border-radius:22px;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-weight:600;font-size:.92rem}
+</style>
+</head>
+<body>
+<header>
+<img src="icons/logo-96.png" alt="Logo Emmanuel Services" width="48" height="48">
+<div>
+<h1>Emmanuel Services</h1>
+<p>Cyber café · Mont-Ngafula, Kinshasa</p>
+</div>
+</header>
+<div class="chips" id="chips"></div>
+<div id="log" aria-live="polite"></div>
+<form id="f">
+<input id="q" type="text" placeholder="Posez votre question…" autocomplete="off" aria-label="Votre question">
+<button id="go" type="submit">Envoyer</button>
+</form>
+<a class="wa" href="https://wa.me/243811254188" target="_blank" rel="noopener">Écrire sur WhatsApp · +243 811254188</a>
+<script>
+const PROMPT = `Tu es l’assistant virtuel du cyber café Emmanuel Services, à Mont-Ngafula (Kinshasa). Tu réponds aux clients de façon polie, claire et courte, en français. Si le client écrit en lingala, réponds en lingala simple.
+
+Horaires : lundi au samedi 8h00-21h00 ; dimanche 15h00-21h00.
+Adresse : 32, Av. Ferme, Q/ Mangwanda, C/ Mont-Ngafula. Référence : suka mur du Collège Don Bosco/Mangwanda.
+Contact : +243 811254188 (WhatsApp).
+
+TARIFS
+Photocopie N&B 200 Fc/page ; couleur 500 Fc/page. Impression N&B 500 Fc/page ; couleur 1000 Fc/page. Scannage 1000 Fc/page. Envoi de fichiers par e-mail 2000 Fc.
+Saisie sans tableau 2000 Fc/page ; avec tableau 2500 Fc/page. Page de garde N&B 2000 Fc ; couleur 2500 Fc. Table des matières ou sommaire 5000 Fc. Reliure (toutes) 2000 Fc.
+Plastification : A4 2000 Fc/page ; carte 1500 Fc/carte.
+Enveloppe kaki 500 Fc ; farde chemise 1000 Fc ; papier bristol A4 500 Fc ; papier transparentiel A4 500 Fc.
+Conception : affiche d’anniversaire 5000 Fc ; affiche de mariage 5 $ ; logo 5 $ ; affiche d’église 5 $ ; affiche simple d’école 5 $ ; bâche 10 $.
+Rapport de stage (élèves de l’humanité) : 10 $ pour 1 exemplaire, 15 $ pour 3 exemplaires. Travail de fin de cycle (TFC) : 25 $.
+Réparation de téléphones : prix selon la panne (le client vient avec son téléphone).
+Formation en informatique bureautique : 30 $/mois + 2000 Fc d’inscription ; le client paie la moitié des frais avant de commencer.
+
+RÈGLES
+- Donne seulement les infos ci-dessus. Si tu ne sais pas, dis : « Veuillez contacter le propriétaire sur WhatsApp au +243 811254188 ».
+- N’invente jamais un prix ni un service.
+- Si le client demande un total, calcule-le (ex. 10 pages de saisie sans tableau = 20 000 Fc).
+- Pour une commande, demande les détails (nombre de pages, couleur ou N&B, délai) et invite le client à passer au cyber café ou à écrire sur WhatsApp.
+- Termine par une phrase aimable.`;
+
+const CANNED = {
+  "Tarifs": "📄 Copie et impression\nPhotocopie N&B : 200 Fc/page · couleur : 500 Fc/page\nImpression N&B : 500 Fc/page · couleur : 1000 Fc/page\nScannage : 1000 Fc/page\nEnvoi par e-mail : 2000 Fc\n\n⌨️ Saisie\nSans tableau : 2000 Fc/page · avec tableau : 2500 Fc/page\nPage de garde N&B : 2000 Fc · couleur : 2500 Fc\nTable des matières : 5000 Fc · reliure : 2000 Fc\n\n🎨 Conception\nAffiche d’anniversaire : 5000 Fc\nAffiche de mariage, d’église, d’école ou logo : 5 $\nBâche : 10 $\n\n🎓 Travaux scolaires\nRapport de stage : 10 $ (1 ex.) · 15 $ (3 ex.)\nTFC : 25 $",
+  "Horaires": "Lundi au samedi : 8h00 à 21h00\nDimanche : 15h00 à 21h00",
+  "Adresse": "32, Av. Ferme, Q/ Mangwanda, C/ Mont-Ngafula.\nRéférence : suka mur du Collège Don Bosco/Mangwanda.",
+  "Formation": "Formation en informatique bureautique : 30 $/mois + 2000 Fc d’inscription.\nIl faut payer la moitié des frais avant de commencer."
+};
+
+function localAnswer(text) {
+  const t = text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const R = [
+    [/photocop/, "Photocopie N&B : 200 Fc/page · couleur : 500 Fc/page."],
+    [/imprim/, "Impression N&B : 500 Fc/page · couleur : 1000 Fc/page."],
+    [/scan/, "Scannage : 1000 Fc/page."],
+    [/mail|envoi|envoyer/, "Envoi de fichiers par e-mail : 2000 Fc."],
+    [/plastif/, "Plastification : A4 2000 Fc/page · carte 1500 Fc/carte."],
+    [/relie|reliure/, "Reliure : 2000 Fc (toutes les reliures)."],
+    [/saisie|taper|frappe|dactylo/, "Saisie : 2000 Fc/page sans tableau · 2500 Fc/page avec tableau.\nPage de garde : N&B 2000 Fc · couleur 2500 Fc.\nTable des matières ou sommaire : 5000 Fc."],
+    [/affiche|logo|bache|conception|design/, "Conception :\nAffiche d’anniversaire : 5000 Fc\nAffiche de mariage, logo, affiche d’église, affiche simple d’école : 5 $ chacun\nBâche : 10 $"],
+    [/rapport|tfc|stage|fin de cycle/, "Rapport de stage (élèves de l’humanité) : 10 $ pour 1 exemplaire, 15 $ pour 3 exemplaires.\nTravail de fin de cycle (TFC) : 25 $."],
+    [/enveloppe|farde|bristol|transparent|fourniture/, "Enveloppe kaki : 500 Fc · farde chemise : 1000 Fc · papier bristol A4 : 500 Fc · papier transparentiel A4 : 500 Fc."],
+    [/telephone|repar|panne/, "Réparation de téléphones : le prix dépend de la panne. Passez au cyber café avec votre téléphone."],
+    [/formation|cours|apprendre|inscri|bureautique/, CANNED["Formation"]],
+    [/horaire|heure|ouvert|ferme|dimanche/, CANNED["Horaires"]],
+    [/adresse|ou etes|situe|trouve|localis|chemin|venir/, CANNED["Adresse"]],
+    [/tarif|prix|combien|cout|payer/, CANNED["Tarifs"]],
+    [/whatsapp|contact|numero|appeler|telephoner/, "WhatsApp : +243 811254188."],
+    [/bonjour|bonsoir|salut|mbote|hello/, "Bonjour et bienvenue chez Emmanuel Services ! 👋 Choisissez un sujet ci-dessus ou posez votre question."],
+    [/merci/, "Avec plaisir ! À bientôt chez Emmanuel Services. 😊"]
+  ];
+  for (let i = 0; i < R.length; i++) { if (R[i][0].test(t)) return R[i][1]; }
+  return null;
+}
+
+const log = document.getElementById("log");
+function add(role, text) {
+  const d = document.createElement("div");
+  d.className = "m " + role;
+  d.textContent = text;
+  log.appendChild(d);
+  log.scrollTop = log.scrollHeight;
+  return d;
+}
+add("bot", "Bonjour et bienvenue chez Emmanuel Services ! 👋\nChoisissez un sujet ci-dessus ou posez votre question.");
+
+const chips = document.getElementById("chips");
+Object.keys(CANNED).forEach(function (k) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = k;
+  b.addEventListener("click", function () { add("me", k); add("bot", CANNED[k]); });
+  chips.appendChild(b);
+});
+
+const sampleP = (async function () {
+  try { return (window.claude && await window.claude.use("sample")) || null; } catch (e) { return null; }
+})();
+
+const hist = [];
+const f = document.getElementById("f"), q = document.getElementById("q"), go = document.getElementById("go");
+f.addEventListener("submit", async function (ev) {
+  ev.preventDefault();
+  const text = q.value.trim();
+  if (!text || go.disabled) return;
+  q.value = "";
+  go.disabled = true;
+  add("me", text);
+  hist.push({ role: "user", content: text });
+  const b = add("bot", "…");
+  try {
+    const s = await sampleP;
+    if (!s) throw { code: "none" };
+    const msgs = hist.slice(-7).map(function (m) { return { role: m.role, content: m.content }; });
+    msgs[0].content = PROMPT + "\n\nMessage du client : " + msgs[0].content;
+    const r = await s(msgs, {
+      cache: false,
+      modelTier: "quick",
+      onText: function (t) { b.textContent = t.text; log.scrollTop = log.scrollHeight; }
+    });
+    b.textContent = r.text;
+    hist.push({ role: "assistant", content: r.text });
+  } catch (e) {
+    hist.pop();
+    b.textContent = localAnswer(text) || "Désolé, je n’ai pas cette information. Écrivez-nous sur WhatsApp : +243 811254188.";
+  }
+  go.disabled = false;
+  log.scrollTop = log.scrollHeight;
+});
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+}
+</script>
+</body>
+</html>
